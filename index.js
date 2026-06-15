@@ -1,140 +1,114 @@
+const c = document.querySelector('#c');
+const ctx = c.getContext('2d');
+const cw = 2000;
+const ch = cw;
+c.width = c.height = cw;
 
-(() => {
-  const cv  = document.getElementById('cv');
-  const ctx = cv.getContext('2d');
+let cRect = c.getBoundingClientRect();
+let sx = cw / cRect.width;
+let sy = ch / cRect.height;
 
-  const COLS      = 6;
-  const ROWS      = 6;
-  const SPACING   = 50;
-  const BASE_R    = 12;
-  const SPRING_K  = 0.09;
-  const DAMP      = 0.78;
-  const GRAVITY_R   = 210; // gravity influence radius
-  const GRAVITY_MAX = 20;  // max px dots are displaced from rest toward cursor
+const T = Math.PI * 2;
+const m = { x:cw/2, y:ch/2, s:1.5, x2:cw/2, y2:ch/2 };
+const xTo = gsap.quickTo(m, "x", {duration:1, ease:"expo"});
+const yTo = gsap.quickTo(m, "y", {duration:1, ease:"expo"});
+const sTo = gsap.quickTo(m, "s", {duration:2, ease:"power2"});
+let boxes = [];
 
-  // drop-wave constants
-  const ROW_DELAY  = 0.055; // seconds for impulse to travel one row down
-  const BOUNCE_AMP = 12;    // max vertical displacement in px
-  const DECAY      = 4.2;   // envelope decay rate (higher = shorter bounce)
-  const FREQ       = 13.0;  // bounce oscillation in rad/s
-  const COL_SPREAD = 0.65;  // lateral gaussian falloff (higher = tighter column)
+const imgs = {
+  'neon city':    'https://images.unsplash.com/photo-1771875797343-81b2beb5e7c5?q=80&w='+cw,
+  'neon lights':  'https://images.unsplash.com/photo-1557683316-973673baf926?q=80&w='+cw,
+  'neon signs':   'https://images.unsplash.com/photo-1545569341-9eb8b30979d9?q=80&w='+cw,
+  'neon portrait':'https://images.unsplash.com/photo-1571945192236-5f8a3c8b2d9c?q=80&w='+cw,
+  'neon abstract':'https://images.unsplash.com/photo-1604871000636-074fa5117945?q=80&w='+cw,
+};
 
-  let W, H, dots, t = 0;
-  const mouse = { x: -9999, y: -9999, on: false };
-  let drops = [];
-  let nextDropAt = 0.6; // first drop shortly after load
+const props = {
+  img: imgs['neon city'],
+  boxSize: 123,
+  fade: false,
+  dots: true,
+  dotColor: '#fff',
+};
 
-  // ── setup ───────────────────────────────────────────────────────────────
+ctx.fillStyle = props.dotColor;
 
-  function resize() {
-    W = cv.width  = window.innerWidth;
-    H = cv.height = window.innerHeight;
-    buildGrid();
-  }
+const img = new Image();
+img.crossOrigin = 'anonymous';
+img.src = props.img;
+img.onload = initImg;
 
-  function buildGrid() {
-    const ox = (W - (COLS - 1) * SPACING) / 2;
-    const oy = (H - (ROWS - 1) * SPACING) / 2;
-    dots = [];
-    for (let ri = 0; ri < ROWS; ri++)
-      for (let ci = 0; ci < COLS; ci++) {
-        const bx = ox + ci * SPACING;
-        const by = oy + ri * SPACING;
-        dots.push({ bx, by, x: bx, y: by, vx: 0, vy: 0, r: BASE_R, col: ci, row: ri });
-      }
-  }
-
-  // ── physics ──────────────────────────────────────────────────────────────
-
-  function spawnDrop() {
-    drops.push({
-      col: Math.floor(Math.random() * COLS),
-      time: t,
-      amp: BOUNCE_AMP * (0.7 + Math.random() * 0.55),
-    });
-    nextDropAt = t + 1.8 + Math.random() * 2.4;
-  }
-
-  function tick() {
-    t += 0.016;
-
-    if (t >= nextDropAt) spawnDrop();
-    drops = drops.filter(d => (t - d.time) < 2.5);
-
-    for (const d of dots) {
-      let tx = d.bx;
-      let ty = d.by;
-      let tr = BASE_R;
-
-      // accumulate active drop impulses — wave travels row by row downward,
-      // spreading with gaussian falloff to neighbouring columns
-      for (const drop of drops) {
-        const localT = (t - drop.time) - d.row * ROW_DELAY;
-        if (localT <= 0) continue;
-        const colDist = Math.abs(d.col - drop.col);
-        const lateral = Math.exp(-(colDist ** 2) * COL_SPREAD);
-        if (lateral < 0.01) continue;
-        ty += drop.amp * Math.exp(-DECAY * localT) * Math.sin(FREQ * localT) * lateral;
-      }
-
-      // gravity well: nudges dots toward cursor from their rest position,
-      // additive on top of the drop wave so both effects coexist
-      if (mouse.on) {
-        const dx   = mouse.x - d.bx;
-        const dy   = mouse.y - d.by;
-        const dist = Math.hypot(dx, dy);
-        if (dist < GRAVITY_R && dist > 1) {
-          const pull = (1 - dist / GRAVITY_R) ** 2;
-          const off  = pull * GRAVITY_MAX;
-          tx += (dx / dist) * off;
-          ty += (dy / dist) * off;
-          tr  = BASE_R * (1 + pull * 0.22);
-        }
-      }
-
-      d.vx += (tx - d.x) * SPRING_K;
-      d.vy += (ty - d.y) * SPRING_K;
-      d.vx *= DAMP;
-      d.vy *= DAMP;
-      d.x  += d.vx;
-      d.y  += d.vy;
-      d.r  += (tr - d.r) * 0.10;
+function initImg(){
+  boxes = [];
+  gsap.ticker.remove(update);
+  for (let x=0; x<=cw; x+=props.boxSize) {
+    for (let y=0; y<=ch; y+=props.boxSize) {
+      boxes.push({ x, y, d:0, s:0 });
     }
   }
+  gsap.ticker.add(update);
+}
 
-  // ── render ───────────────────────────────────────────────────────────────
+function update(){
+  const d = Math.hypot(m.x-m.x2, m.y-m.y2);
+  sTo(d/cw*2);
+  ctx.clearRect(0, 0, cw, ch);
+  ctx.drawImage(img, 0, 0, cw, ch, 0, 0, cw, ch);
+  boxes.forEach(drawImg);
+  if (props.fade) ctx.globalAlpha = 1;
+  if (props.dots) boxes.forEach(drawDots);
+}
 
-  function draw() {
-    ctx.fillStyle = '#000';
-    ctx.fillRect(0, 0, W, H);
+function drawImg(box){
+  box.d = Math.hypot(box.x-m.x, box.y-m.y);
+  box.s = 1 - gsap.utils.clamp(0, 1, box.d/cw/m.s);
+  if (box.s < 0.001) return;
+  let boxScaled = props.boxSize * box.s;
+  if (props.fade) ctx.globalAlpha = box.s;
+  ctx.drawImage(img, box.x+boxScaled/2, box.y+boxScaled/2, props.boxSize-boxScaled, props.boxSize-boxScaled, box.x, box.y, props.boxSize, props.boxSize);
+}
 
-    ctx.fillStyle = '#fff';
-    for (const d of dots) {
-      ctx.beginPath();
-      ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
-      ctx.fill();
-    }
-  }
+function drawDots(box){
+  ctx.beginPath();
+  ctx.arc(box.x, box.y, props.boxSize*0.15*box.s, 0, T);
+  ctx.fill();
+}
 
-  // ── events ───────────────────────────────────────────────────────────────
+c.addEventListener('pointermove', (e) => {
+  m.x2 = (e.x - cRect.left) * sx;
+  m.y2 = (e.y - cRect.top) * sy;
+  xTo(m.x2);
+  yTo(m.y2);
+});
 
-  window.addEventListener('mousemove', e => {
-    mouse.x = e.clientX; mouse.y = e.clientY; mouse.on = true;
-  });
-  window.addEventListener('mouseleave', () => { mouse.on = false; });
+window.addEventListener('resize', () => {
+  cRect = c.getBoundingClientRect();
+  sx = cw / cRect.width;
+  sy = ch / cRect.height;
+});
 
-  window.addEventListener('touchmove', e => {
-    e.preventDefault();
-    mouse.x = e.touches[0].clientX;
-    mouse.y = e.touches[0].clientY;
-    mouse.on = true;
-  }, { passive: false });
-  window.addEventListener('touchend',   () => { mouse.on = false; });
+const pane = new Tweakpane.Pane({title: 'Options', expanded: false});
 
-  window.addEventListener('resize', resize);
-  resize(); // must run before loop so dots is populated
+const p_img = pane.addBinding(props, 'img', {options: imgs});
+p_img.on('change', function(e) {
+  img.src = e.value;
+  initImg();
+});
 
-  // ── loop ─────────────────────────────────────────────────────────────────
+const p_boxSize = pane.addBinding(props, 'boxSize', {min: 25, max: 250, step: 1});
+p_boxSize.on('change', (e) => {
+  props.boxSize = e.value;
+  initImg();
+});
 
-  (function loop() { tick(); draw(); requestAnimationFrame(loop); })();
-})();
+const p_fade = pane.addBinding(props, 'fade');
+p_fade.on('change', (e) => props.fade = e.value);
+
+const p_drawDots = pane.addBinding(props, 'dots');
+p_drawDots.on('change', (e) => props.dots = e.value);
+
+const p_dotColor = pane.addBinding(props, 'dotColor', {});
+p_dotColor.on('change', function(e) {
+  props.dotColor = e.value;
+  ctx.fillStyle = props.dotColor;
+});
