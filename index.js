@@ -1,114 +1,162 @@
-const c = document.querySelector('#c');
-const ctx = c.getContext('2d');
-const cw = 2000;
-const ch = cw;
-c.width = c.height = cw;
+// import gsap from "gsap";
+// import { SplitText } from "gsap/SplitText";
+import gsap from "https://cdn.jsdelivr.net/npm/gsap@3.13.0/index.js";
+import { SplitText } from "https://cdn.jsdelivr.net/npm/gsap@3.13.0/SplitText.js";
 
-let cRect = c.getBoundingClientRect();
-let sx = cw / cRect.width;
-let sy = ch / cRect.height;
+gsap.registerPlugin(SplitText);
 
-const T = Math.PI * 2;
-const m = { x:cw/2, y:ch/2, s:1.5, x2:cw/2, y2:ch/2 };
-const xTo = gsap.quickTo(m, "x", {duration:1, ease:"expo"});
-const yTo = gsap.quickTo(m, "y", {duration:1, ease:"expo"});
-const sTo = gsap.quickTo(m, "s", {duration:2, ease:"power2"});
-let boxes = [];
+document.fonts.ready.then(() => {
+  const navLinks = SplitText.create(".nav-items a", {
+    type: "words",
+    mask: "words",
+    wordsClass: "nav-word",
+  });
 
-const imgs = {
-  'neon city':    'https://images.unsplash.com/photo-1771875797343-81b2beb5e7c5?q=80&w='+cw,
-  'neon lights':  'https://images.unsplash.com/photo-1557683316-973673baf926?q=80&w='+cw,
-  'neon signs':   'https://images.unsplash.com/photo-1545569341-9eb8b30979d9?q=80&w='+cw,
-  'neon portrait':'https://images.unsplash.com/photo-1571945192236-5f8a3c8b2d9c?q=80&w='+cw,
-  'neon abstract':'https://images.unsplash.com/photo-1604871000636-074fa5117945?q=80&w='+cw,
-};
+  const heading = SplitText.create(".hero-header h1", {
+    type: "lines, words, chars",
+    charsClass: "char",
+    wordsClass: "word",
+  });
 
-const props = {
-  img: imgs['neon city'],
-  boxSize: 123,
-  fade: false,
-  dots: true,
-  dotColor: '#fff',
-};
+  const footerText = SplitText.create(".hero-footer p", {
+    type: "lines",
+    mask: "lines",
+    linesClass: "footer-line",
+  });
 
-ctx.fillStyle = props.dotColor;
+  gsap.set(".nav-logo img", { scale: 0 });
+  gsap.set(navLinks.words, { yPercent: 100 });
+  gsap.set(heading.chars, { y: 50, opacity: 0, scale: 0.5 });
+  gsap.set(footerText.lines, { yPercent: 100 });
 
-const img = new Image();
-img.crossOrigin = 'anonymous';
-img.src = props.img;
-img.onload = initImg;
+  const itemTargets = [
+    { x: "-20vw", y: "-30vh", rotation: -20 },
+    { x: "25vw", y: "-20vh", rotation: 15 },
+    { x: "-32vw", y: "30vh", rotation: 12 },
+    { x: "15vw", y: "25vh", rotation: -15 },
+  ];
 
-function initImg(){
-  boxes = [];
-  gsap.ticker.remove(update);
-  for (let x=0; x<=cw; x+=props.boxSize) {
-    for (let y=0; y<=ch; y+=props.boxSize) {
-      boxes.push({ x, y, d:0, s:0 });
-    }
-  }
-  gsap.ticker.add(update);
-}
+  const EXIT_DISTANCE = 3.5;
+  const itemExits = itemTargets.map((target) => ({
+    x: parseFloat(target.x) * EXIT_DISTANCE + "vw",
+    y: parseFloat(target.y) * EXIT_DISTANCE + "vh",
+    rotation: target.rotation * 2.5,
+  }));
 
-function update(){
-  const d = Math.hypot(m.x-m.x2, m.y-m.y2);
-  sTo(d/cw*2);
-  ctx.clearRect(0, 0, cw, ch);
-  ctx.drawImage(img, 0, 0, cw, ch, 0, 0, cw, ch);
-  boxes.forEach(drawImg);
-  if (props.fade) ctx.globalAlpha = 1;
-  if (props.dots) boxes.forEach(drawDots);
-}
+  const items = gsap.utils.toArray(".item");
+  const floatingTweens = [];
 
-function drawImg(box){
-  box.d = Math.hypot(box.x-m.x, box.y-m.y);
-  box.s = 1 - gsap.utils.clamp(0, 1, box.d/cw/m.s);
-  if (box.s < 0.001) return;
-  let boxScaled = props.boxSize * box.s;
-  if (props.fade) ctx.globalAlpha = box.s;
-  ctx.drawImage(img, box.x+boxScaled/2, box.y+boxScaled/2, props.boxSize-boxScaled, props.boxSize-boxScaled, box.x, box.y, props.boxSize, props.boxSize);
-}
+  const tl = gsap.timeline({ delay: 0.5 });
 
-function drawDots(box){
-  ctx.beginPath();
-  ctx.arc(box.x, box.y, props.boxSize*0.15*box.s, 0, T);
-  ctx.fill();
-}
+  tl.to(".preloader-revealer", {
+    clipPath: "circle(100% at 50% 50%)",
+    duration: 1,
+    stagger: 0.25,
+    ease: "power2.inOut",
+  });
 
-c.addEventListener('pointermove', (e) => {
-  m.x2 = (e.x - cRect.left) * sx;
-  m.y2 = (e.y - cRect.top) * sy;
-  xTo(m.x2);
-  yTo(m.y2);
-});
+  tl.set(".preloader-revealer", { display: "none" });
 
-window.addEventListener('resize', () => {
-  cRect = c.getBoundingClientRect();
-  sx = cw / cRect.width;
-  sy = ch / cRect.height;
-});
+  items.forEach((item, i) => {
+    const target = itemTargets[i];
+    const image = item.querySelector("img");
 
-const pane = new Tweakpane.Pane({title: 'Options', expanded: false});
+    tl.to(
+      item,
+      {
+        x: target.x,
+        y: target.y,
+        scale: 1,
+        rotation: target.rotation,
+        duration: 1,
+        ease: "power3.out",
+        onStart: () => {
+          floatingTweens[i] = gsap.to(image, {
+            y: gsap.utils.random(-15, -25),
+            duration: gsap.utils.random(1.5, 2.5),
+            ease: "sine.inOut",
+            yoyo: true,
+            repeat: -1,
+            delay: gsap.utils.random(0, 0.5),
+          });
+        },
+      },
+      i === 0 ? "-=0.55" : "<0.075",
+    );
+  });
 
-const p_img = pane.addBinding(props, 'img', {options: imgs});
-p_img.on('change', function(e) {
-  img.src = e.value;
-  initImg();
-});
+  tl.to(
+    ".preloader-logo",
+    { scale: 1, opacity: 1, duration: 1, ease: "power3.out" },
+    "<",
+  );
 
-const p_boxSize = pane.addBinding(props, 'boxSize', {min: 25, max: 250, step: 1});
-p_boxSize.on('change', (e) => {
-  props.boxSize = e.value;
-  initImg();
-});
+  tl.set(".preloader-bg", { display: "none" });
 
-const p_fade = pane.addBinding(props, 'fade');
-p_fade.on('change', (e) => props.fade = e.value);
+  tl.to({}, { duration: 1 });
 
-const p_drawDots = pane.addBinding(props, 'dots');
-p_drawDots.on('change', (e) => props.dots = e.value);
+  tl.add(() => floatingTweens.forEach((tween) => tween.kill()));
 
-const p_dotColor = pane.addBinding(props, 'dotColor', {});
-p_dotColor.on('change', function(e) {
-  props.dotColor = e.value;
-  ctx.fillStyle = props.dotColor;
+  items.forEach((item, i) => {
+    const exit = itemExits[i];
+
+    tl.to(
+      item,
+      {
+        x: exit.x,
+        y: exit.y,
+        scale: 2.5,
+        rotation: exit.rotation,
+        duration: 0.75,
+        ease: "power2.in",
+      },
+      i === 0 ? ">" : "<0.075",
+    );
+  });
+
+  tl.to(
+    ".preloader-logo",
+    { y: "-120vh", scale: 2.5, duration: 0.75, ease: "power2.in" },
+    "<",
+  );
+
+  tl.to(
+    ".nav-logo img",
+    { scale: 1, duration: 0.75, ease: "power3.out" },
+    "-=0.4",
+  );
+
+  tl.to(
+    navLinks.words,
+    { yPercent: 0, duration: 0.75, stagger: 0.05, ease: "power3.out" },
+    "<0.1",
+  );
+
+  tl.to(
+    heading.chars,
+    {
+      y: 0,
+      opacity: 1,
+      scale: 1,
+      duration: 1.5,
+      stagger: 0.015,
+      ease: "elastic.out(0.75, 0.25)",
+    },
+    "<0.15",
+  );
+
+  tl.to(
+    footerText.lines,
+    { yPercent: 0, duration: 0.75, stagger: 0.1, ease: "power3.out" },
+    "<0.2",
+  );
+
+  tl.to(".hero-img-bg", { scale: 1, duration: 1, ease: "power3.out" }, "<0.1");
+  tl.to(
+    ".hero-img img",
+    { y: "-50%", duration: 1, ease: "power3.out" },
+    "<0.3",
+  );
+
+  tl.set(".preloader", { display: "none" });
 });
