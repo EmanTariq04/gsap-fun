@@ -1,162 +1,167 @@
-// import gsap from "gsap";
-// import { SplitText } from "gsap/SplitText";
 import gsap from "https://cdn.jsdelivr.net/npm/gsap@3.13.0/index.js";
+import { ScrollTrigger } from "https://cdn.jsdelivr.net/npm/gsap@3.13.0/ScrollTrigger.js";
+import Lenis from "https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.mjs";
 import { SplitText } from "https://cdn.jsdelivr.net/npm/gsap@3.13.0/SplitText.js";
 
-gsap.registerPlugin(SplitText);
+gsap.registerPlugin(ScrollTrigger, SplitText);
 
-document.fonts.ready.then(() => {
-  const navLinks = SplitText.create(".nav-items a", {
-    type: "words",
-    mask: "words",
-    wordsClass: "nav-word",
+document.addEventListener("DOMContentLoaded", () => {
+  const lenis = new Lenis();
+  lenis.on("scroll", ScrollTrigger.update);
+  gsap.ticker.add((time) => {
+    lenis.raf(time * 1000);
+  });
+  gsap.ticker.lagSmoothing(0);
+
+  const heroSection = document.querySelector(".hero");
+  const heroBackground = document.querySelector(".hero-bg");
+  const heroContent = document.querySelector(".hero-content");
+  const heroRevealer = document.querySelector(".hero-revealer");
+  const heroImagesWrapper = document.querySelector(".hero-images");
+  const heroImages = gsap.utils.toArray(".hero-img");
+  const heroOutroContent = document.querySelector(".hero-outro-content");
+
+  // const heroOutroSplit = new SplitText(heroOutroContent.querySelector("h1"), {
+  //   type: "words",
+  //   wordsClass: "outro-word",
+  // });
+
+  // gsap.set(heroOutroSplit.words, { yPercent: 120, opacity: 0 });
+
+  const heroOutroClone = heroOutroContent.cloneNode(true);
+  heroOutroContent.classList.add("hero-outro-left");
+  heroOutroClone.classList.add("hero-outro-right");
+  heroOutroContent.parentNode.appendChild(heroOutroClone);
+
+  gsap.set(".hero-outro-left", {
+    clipPath: "polygon(0% 0%, 50% 0%, 50% 100%, 0% 100%)",
+  });
+  gsap.set(".hero-outro-right", {
+    clipPath: "polygon(50% 0%, 100% 0%, 100% 100%, 50% 100%)",
   });
 
-  const heading = SplitText.create(".hero-header h1", {
-    type: "lines, words, chars",
-    charsClass: "char",
-    wordsClass: "word",
-  });
+  gsap.set(heroImagesWrapper, { scale: 1 });
 
-  const footerText = SplitText.create(".hero-footer p", {
-    type: "lines",
-    mask: "lines",
-    linesClass: "footer-line",
-  });
-
-  gsap.set(".nav-logo img", { scale: 0 });
-  gsap.set(navLinks.words, { yPercent: 100 });
-  gsap.set(heading.chars, { y: 50, opacity: 0, scale: 0.5 });
-  gsap.set(footerText.lines, { yPercent: 100 });
-
-  const itemTargets = [
-    { x: "-20vw", y: "-30vh", rotation: -20 },
-    { x: "25vw", y: "-20vh", rotation: 15 },
-    { x: "-32vw", y: "30vh", rotation: 12 },
-    { x: "15vw", y: "25vh", rotation: -15 },
-  ];
-
-  const EXIT_DISTANCE = 3.5;
-  const itemExits = itemTargets.map((target) => ({
-    x: parseFloat(target.x) * EXIT_DISTANCE + "vw",
-    y: parseFloat(target.y) * EXIT_DISTANCE + "vh",
-    rotation: target.rotation * 2.5,
-  }));
-
-  const items = gsap.utils.toArray(".item");
-  const floatingTweens = [];
-
-  const tl = gsap.timeline({ delay: 0.5 });
-
-  tl.to(".preloader-revealer", {
-    clipPath: "circle(100% at 50% 50%)",
-    duration: 1,
-    stagger: 0.25,
-    ease: "power2.inOut",
-  });
-
-  tl.set(".preloader-revealer", { display: "none" });
-
-  items.forEach((item, i) => {
-    const target = itemTargets[i];
-    const image = item.querySelector("img");
-
-    tl.to(
-      item,
-      {
-        x: target.x,
-        y: target.y,
-        scale: 1,
-        rotation: target.rotation,
-        duration: 1,
-        ease: "power3.out",
-        onStart: () => {
-          floatingTweens[i] = gsap.to(image, {
-            y: gsap.utils.random(-15, -25),
-            duration: gsap.utils.random(1.5, 2.5),
-            ease: "sine.inOut",
-            yoyo: true,
-            repeat: -1,
-            delay: gsap.utils.random(0, 0.5),
-          });
-        },
-      },
-      i === 0 ? "-=0.55" : "<0.075",
-    );
-  });
-
-  tl.to(
-    ".preloader-logo",
-    { scale: 1, opacity: 1, duration: 1, ease: "power3.out" },
-    "<",
-  );
-
-  tl.set(".preloader-bg", { display: "none" });
-
-  tl.to({}, { duration: 1 });
-
-  tl.add(() => floatingTweens.forEach((tween) => tween.kill()));
-
-  items.forEach((item, i) => {
-    const exit = itemExits[i];
-
-    tl.to(
-      item,
-      {
-        x: exit.x,
-        y: exit.y,
-        scale: 2.5,
-        rotation: exit.rotation,
-        duration: 0.75,
-        ease: "power2.in",
-      },
-      i === 0 ? ">" : "<0.075",
-    );
-  });
-
-  tl.to(
-    ".preloader-logo",
-    { y: "-120vh", scale: 2.5, duration: 0.75, ease: "power2.in" },
-    "<",
-  );
-
-  tl.to(
-    ".nav-logo img",
-    { scale: 1, duration: 0.75, ease: "power3.out" },
-    "-=0.4",
-  );
-
-  tl.to(
-    navLinks.words,
-    { yPercent: 0, duration: 0.75, stagger: 0.05, ease: "power3.out" },
-    "<0.1",
-  );
-
-  tl.to(
-    heading.chars,
-    {
-      y: 0,
-      opacity: 1,
-      scale: 1,
-      duration: 1.5,
-      stagger: 0.015,
-      ease: "elastic.out(0.75, 0.25)",
+  const heroScrollTimeline = gsap.timeline({
+    scrollTrigger: {
+      trigger: heroSection,
+      start: "top top",
+      end: () => `+=${window.innerHeight * 7}`,
+      pin: true,
+      pinSpacing: false,
+      scrub: true,
+      invalidateOnRefresh: true,
     },
-    "<0.15",
+  });
+
+  heroScrollTimeline.to(heroBackground, { scale: 1, duration: 0.5 }, 0);
+
+  heroScrollTimeline.to(
+    heroRevealer,
+    {
+      clipPath: "polygon(49.5% 0%, 50.5% 0%, 50.5% 100%, 49.5% 100%)",
+      duration: 0.2,
+    },
+    0,
   );
 
-  tl.to(
-    footerText.lines,
-    { yPercent: 0, duration: 0.75, stagger: 0.1, ease: "power3.out" },
-    "<0.2",
+  heroScrollTimeline.to(
+    heroRevealer,
+    {
+      clipPath: "polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)",
+      duration: "0.3",
+    },
+    0.2,
   );
 
-  tl.to(".hero-img-bg", { scale: 1, duration: 1, ease: "power3.out" }, "<0.1");
-  tl.to(
-    ".hero-img img",
-    { y: "-50%", duration: 1, ease: "power3.out" },
-    "<0.3",
+  const cascadeStart = 0.4;
+  const cascadeStagger = 0.04;
+  const cascadeDuration = 0.16;
+
+  heroImages.forEach((heroImage, index) => {
+    heroScrollTimeline.to(
+      heroImage,
+      {
+        clipPath: "polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)",
+        scale: 1,
+        duration: cascadeDuration,
+      },
+      cascadeStart + index * cascadeStagger,
+    );
+  });
+
+  heroScrollTimeline.to(
+    ".hero-outro-content",
+    { scale: 1, duration: cascadeDuration },
+    cascadeStart + heroImages.length * cascadeStagger + cascadeStagger * 0.5,
   );
 
-  tl.set(".preloader", { display: "none" });
+  heroScrollTimeline.set(
+    [heroBackground, heroContent, heroRevealer, heroImagesWrapper],
+    { autoAlpha: 0 },
+    0.7,
+  );
+
+  heroScrollTimeline.set(heroSection, { backgroundColor: "transparent" }, 0.7);
+
+  heroScrollTimeline.to(
+    ".hero-outro-left",
+    { xPercent: -150, duration: 0.3 },
+    0.7,
+  );
+
+  heroScrollTimeline.to(
+    ".hero-outro-right",
+    { xPercent: 50, duration: 0.3 },
+    0.7,
+  );
+
+  heroScrollTimeline.to(
+    ".outro-word",
+    {
+      yPercent: 0,
+      opacity: 1,
+      duration: cascadeDuration,
+      stagger: 0.02,
+      ease: "power2.out",
+    },
+    cascadeStart + heroImages.length * cascadeStagger + cascadeStagger * 0.5,
+  );
+
+  const aboutSplit = new SplitText(".about-content h3, .about-content p", {
+    type: "lines, words",
+    linesClass: "line",
+  });
+
+  gsap.set(aboutSplit.words, { yPercent: 100, opacity: 0 });
+
+  gsap.to(aboutSplit.words, {
+    yPercent: 0,
+    opacity: 1,
+    duration: 0.9,
+    stagger: 0.02,
+    ease: "power3.out",
+    scrollTrigger: {
+      trigger: ".about",
+      start: "top 70%",
+    },
+  });
+
+  const navbar = document.querySelector(".navbar");
+  let lastScroll = 0;
+  let navVisible = true;
+
+  lenis.on("scroll", ({ scroll }) => {
+    const isScrollingDown = scroll > lastScroll;
+
+    if (isScrollingDown && navVisible && scroll > 80) {
+      navVisible = false;
+      gsap.to(navbar, { yPercent: -150, duration: 0.4, ease: "power2.out" });
+    } else if (!isScrollingDown && !navVisible) {
+      navVisible = true;
+      gsap.to(navbar, { yPercent: 0, duration: 0.4, ease: "power2.out" });
+    }
+
+    lastScroll = scroll;
+  });
 });
