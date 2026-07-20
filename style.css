@@ -1,11 +1,8 @@
-@import url("https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Cossette+Titre:wght@0400;700&display=swap");
 
 :root {
-  --base-100: #f0f0e6;
-  /* --base-200: #991f1f; */
-  --base-200: #132A33;
-
-  --base-300: #0f0f0f;
+  --bg: #e3e4d8;
+  --fg: #000;
 }
 
 * {
@@ -15,8 +12,8 @@
 }
 
 body {
-  font-family: "DM Sans", sans-serif;
-  background-color: var(--base-100);
+  background: var(--bg);
+  color: var(--fg);
 }
 
 img {
@@ -25,187 +22,45 @@ img {
   object-fit: cover;
 }
 
-h1,
-h3,
-p {
-  text-transform: uppercase;
-  font-weight: 500;
-  line-height: 1;
-}
-
 h1 {
-  font-size: clamp(3rem, 4vw, 5rem);
+  font-family: "Cossette Titre", sans-serif;
+  font-size: clamp(5rem, 6vw, 7rem);
+  font-weight: 500;
+  letter-spacing: -1%;
+  line-height: 1;
+  text-align: center;
 }
 
-h3 {
-  font-size: clamp(2rem, 3vw, 4rem);
-}
-
-p {
-  font-size: 1.1rem;
-}
-
-.hero {
+section {
   position: relative;
   width: 100%;
-  height: 100svh;
-  overflow: hidden;
-  z-index: 2;
-}
-
-.hero-bg,
-.hero-content,
-.hero-revealer,
-.hero-images {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  will-change: transform;
-}
-
-.hero-img,
-.hero-outro-content {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 100%;
-  height: 100%;
-  transform: translate(-50%, -50%) scale(0);
-  will-change: transform;
-}
-
-.hero-content,
-.hero-outro-content {
   padding: 2rem;
+}
+
+.intro,
+.outro {
   display: flex;
   justify-content: center;
   align-items: center;
-  text-align: center;
-  color: var(--base-100);
-}
-
-.hero-content h1,
-.hero-outro-content h1 {
-  width: 65%;
-}
-
-.hero-outro-content {
-  background-color: var(--base-200);
-}
-
-.hero-outro-content .outro-word {
-  display: inline-block;
-  will-change: transform, opacity;
-}
-
-.hero-bg {
-  transform: scale(1.5);
-}
-
-.hero-revealer {
-  background-color: var(--base-200);
-  clip-path: polygon(49.5% 50%, 50.5% 50%, 50.5% 50%, 49.5% 50%);
-}
-
-.hero-img {
-  clip-path: polygon(50% 50%, 50% 50%, 50% 50%, 50% 50%);
-  will-change: clip-path;
-}
-
-.about {
-  position: relative;
-  width: 100%;
   height: 100svh;
-  padding: 2rem;
-  background-color: var(--base-100);
-  color: var(--base-300);
-  margin-top: 500svh;
-  z-index: 1;
+  overflow: hidden;
 }
 
-.about-content {
-  width: 40%;
-  height: 100%;
-  margin: 0 auto;
+.spotlight {
+  height: auto;
+  min-height: 100svh;
+  overflow: visible;
+}
+
+.spotlight-images {
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  text-align: center;
+  align-items: flex-start;
 }
 
-.about-content .line {
+.spotlight-image {
+  position: relative;
+  clip-path: inset(0 20% 0 20%);
+  will-change: transform, clip-path;
   overflow: hidden;
-  display: block;
-}
-
-@media (max-width: 1000px) {
-  .hero-content h1,
-  .hero-outro-content h1,
-  .about-content {
-    width: 100%;
-  }
-}
-
-.navbar {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  z-index: 10;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 1.5rem 2.5rem;
-  color: var(--base-100);
-  mix-blend-mode: difference;
-  will-change: transform;
-}
-
-.nav-logo {
-  font-size: 1.1rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-}
-
-.nav-links {
-  display: flex;
-  gap: 2rem;
-  list-style: none;
-}
-
-.nav-links a {
-  color: inherit;
-  text-decoration: none;
-  font-size: 0.85rem;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  opacity: 0.85;
-  transition: opacity 0.25s ease;
-}
-
-.nav-links a:hover {
-  opacity: 1;
-}
-
-.nav-cta {
-  color: inherit;
-  text-decoration: none;
-  font-size: 0.85rem;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  border: 1px solid currentColor;
-  padding: 0.5rem 1.2rem;
-  border-radius: 999px;
-  transition:
-    background 0.25s ease,
-    color 0.25s ease;
-}
-
-@media (max-width: 1000px) {
-  .nav-links {
-    display: none;
-  }
 }
