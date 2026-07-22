@@ -11,117 +11,117 @@ gsap.ticker.add((time) => {
 });
 gsap.ticker.lagSmoothing(0);
 
-const CONFIG = {
-  waves: {
-    base: { amp: 0.1, freq: 1.0, speed: 1.0, phase: 5.0 },
-    flow: { amp: 0.15, freq: 5.0, speed: 5.0, phase: 10.0 },
-    detail: { amp: 0.025, freq: 5.0, speed: 1.5, phase: 2.5 },
-  },
-  clipMax: 20,
-  clipPower: 2,
-};
+const stickyCards = document.querySelectorAll(".card");
+const frontStickyCard = document.querySelector(".card-front");
+const backStickyCards = document.querySelectorAll(".card-back");
+const heroHeadline = document.querySelector(".hero-content");
+const stickyCardCount = backStickyCards.length;
 
-const TOTAL_IMAGES = 12;
-const IMAGE_BASE_HEIGHT = 375;
-const ASPECT_RATIOS = ["3/2", "4/3", "5/4", "7/5"];
+const CARDS_ENTER_END = 100;
+const CARD_FLIP_TRIGGER = 200;
+const CARD_DISMISS_START = 300;
+const CARD_DISMISS_DURATION = 100;
+const TOTAL_SCROLL_SVH =
+  CARD_DISMISS_START + stickyCardCount * CARD_DISMISS_DURATION;
 
-const spotlightImagesContainer = document.querySelector(".spotlight-images");
+const svhToProgress = (svh) => svh / TOTAL_SCROLL_SVH;
+const totalScroll = window.innerHeight * (TOTAL_SCROLL_SVH / 100);
 
-for (let i = 0; i < TOTAL_IMAGES; i++) {
-  const imageItem = document.createElement("div");
-  imageItem.classList.add("spotlight-image");
+const cardFlipTiltAngles = [-10, -20, -5, 10];
+const cardDismissTiltAngles = [-50, -60, -45, 50];
 
-  const imageAspectRatio = ASPECT_RATIOS[i % ASPECT_RATIOS.length];
-  imageItem.style.aspectRatio = imageAspectRatio;
-
-  const shrinkStartIndex = Math.floor(TOTAL_IMAGES * 0.75);
-
-  const shrinkFactor =
-    i >= shrinkStartIndex
-      ? (i - shrinkStartIndex + 1) / (TOTAL_IMAGES - shrinkStartIndex)
-      : 0;
-
-  const imageHeight = IMAGE_BASE_HEIGHT * (1 - shrinkFactor * 0.5);
-  imageItem.style.height = `${Math.round(imageHeight)}px`;
-
-  const img = document.createElement("img");
-  img.src = `/img${i + 1}.jpg`;
-  img.onerror = () => {
-    img.onerror = null;
-    img.src = `https://picsum.photos/seed/spotlight${i + 1}/900/700`;
-  };
-
-  imageItem.appendChild(img);
-  spotlightImagesContainer.appendChild(imageItem);
-}
-
-const imageItems = gsap.utils.toArray(".spotlight-image");
-
-function updateImageSizes() {
-  const sizeFactor = Math.min(window.innerWidth / 750, 1);
-
-  imageItems.forEach((imageItem, i) => {
-    const shrinkStartIndex = Math.floor(TOTAL_IMAGES * 0.75);
-    const shrinkFactor =
-      i >= shrinkStartIndex
-        ? (i - shrinkStartIndex + 1) / (TOTAL_IMAGES - shrinkStartIndex)
-        : 0;
-
-    const imageHeight =
-      IMAGE_BASE_HEIGHT * sizeFactor * (1 - shrinkFactor * 0.5);
-    imageItem.style.height = `${Math.round(imageHeight)}px`;
-  });
-}
-
-updateImageSizes();
-
-imageItems.forEach((imageItem, index) => {
-  const normalizedIndex = index / (TOTAL_IMAGES - 1);
-
-  ScrollTrigger.create({
-    trigger: imageItem,
-    start: "top bottom",
-    end: "bottom top",
-    onUpdate: ({ progress }) => {
-      const { base, flow, detail } = CONFIG.waves;
-      const vw = window.innerWidth;
-
-      const baseWave = Math.sin(
-        normalizedIndex * base.freq + (1 - progress) * base.speed + base.phase,
-      );
-
-      const flowWave =
-        0.5 +
-        Math.sin(
-          normalizedIndex * flow.freq + flow.phase + progress * flow.speed,
-        );
-
-      const detailWave =
-        0.5 +
-        Math.sin(
-          normalizedIndex * detail.freq +
-            detail.phase +
-            progress * detail.speed,
-        );
-      const translateX =
-        (vw - imageItem.offsetWidth) / 2 -
-        vw * 0.1 +
-        baseWave * vw * base.amp +
-        flowWave * vw * flow.amp +
-        detailWave * vw * detail.amp;
-
-      const centerOffset = Math.abs(progress - 0.5) * 2;
-
-      const clipAmount =
-        Math.pow(centerOffset, CONFIG.clipPower) * CONFIG.clipMax;
-
-      imageItem.style.translate = `${translateX}px`;
-      imageItem.style.clipPath = `inset(0 ${clipAmount}% 0 ${clipAmount}%)`;
-    },
-  });
+const cardDismissRanges = Array.from({ length: stickyCardCount }, (_, i) => {
+  const dismissOrder = stickyCardCount - 1 - i;
+  return [
+    svhToProgress(CARD_DISMISS_START + dismissOrder * CARD_DISMISS_DURATION),
+    svhToProgress(
+      CARD_DISMISS_START + (dismissOrder + 1) * CARD_DISMISS_DURATION,
+    ),
+  ];
 });
 
-window.addEventListener("resize", () => {
-  updateImageSizes();
-  ScrollTrigger.refresh();
+gsap.set(frontStickyCard, { rotationY: 0 });
+gsap.set(backStickyCards, { rotationY: -180 });
+
+let isFlipped = false;
+
+const revealBackCards = () => {
+  gsap.to(frontStickyCard, {
+    rotationY: 180,
+    duration: 1,
+    ease: "elastic.out(1,0.5)",
+  });
+  backStickyCards.forEach((card, i) => {
+    gsap.to(card, {
+      rotationY: 0,
+      rotationZ: cardFlipTiltAngles[i],
+      duration: 1,
+      ease: "elastic.out(1,0.5)",
+    });
+  });
+};
+
+const concealBackCards = () => {
+  gsap.to(frontStickyCard, {
+    rotationY: 0,
+    duration: 1,
+    ease: "elastic.out(1,0.5)",
+  });
+  backStickyCards.forEach((card) => {
+    gsap.to(card, {
+      rotationY: -180,
+      rotationZ: 0,
+      duration: 1,
+      ease: "elastic.out(1,0.5)",
+    });
+  });
+};
+
+ScrollTrigger.create({
+  trigger: ".hero",
+  start: "top top",
+  end: `+=${totalScroll}px`,
+  pin: true,
+  pinSpacing: true,
+  scrub: true,
+  onUpdate: ({ progress }) => {
+    const enterProgress = gsap.utils.clamp(
+      0,
+      1,
+      gsap.utils.mapRange(0, svhToProgress(CARDS_ENTER_END), 0, 1, progress),
+    );
+
+    gsap.set(stickyCards, {
+      y: `${gsap.utils.mapRange(0, 1, 50, -50, enterProgress)}%`,
+    });
+    gsap.set(heroHeadline, {
+      y: `${gsap.utils.mapRange(0, 1, 0, -100, enterProgress)}%`,
+    });
+    if (progress > svhToProgress(CARD_FLIP_TRIGGER) && !isFlipped) {
+      revealBackCards();
+      isFlipped = true;
+    } else if (progress <= svhToProgress(CARD_FLIP_TRIGGER) && isFlipped) {
+      concealBackCards();
+      isFlipped = false;
+    }
+
+    backStickyCards.forEach((card, i) => {
+      const [dismissStart, dismissEnd] = cardDismissRanges[i];
+      const dismissProgress = gsap.utils.clamp(
+        0,
+        1,
+        gsap.utils.mapRange(dismissStart, dismissEnd, 0, 1, progress),
+      );
+      gsap.set(card, {
+        y: `${gsap.utils.mapRange(0, 1, -50, -250, dismissProgress)}%`,
+        rotation: gsap.utils.mapRange(
+          0,
+          1,
+          cardFlipTiltAngles[i],
+          cardDismissTiltAngles[i],
+          dismissProgress,
+        ),
+      });
+    });
+  },
 });
