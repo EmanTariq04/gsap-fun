@@ -6,6 +6,11 @@
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
 	<title>Document</title>
 	<link rel="stylesheet" href="style.css">
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link
+		href="https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap"
+		rel="stylesheet">
 
 </head>
 
@@ -22,38 +27,112 @@
 
 	<div class="footer-revealer"></div>
 
-	<footer>
-		<div class="footer-images">
-			<div class="footer-hand-img">
-				<img class="ascii-hand" src="images/hand.png" alt="hand">
+
+
+
+	<footer class="footer-wrapper">
+		<div class="grain-overlay"></div>
+		<div class="footer-card">
+			<div class="card-grain"></div>
+			<!-- Top Section: Call to Action & Navigation Links -->
+			<div class="footer-top">
+				<div class="footer-cta">
+					<h2>See what <br> <span class="highlight">Dabble can do for your team.</span></h2>
+					<a href="#signup" class="cta-button">
+						<span class="btn-text">Start with Dabble</span>
+						<span class="btn-icon">↗</span>
+					</a>
+				</div>
+
+				<div class="footer-nav-columns">
+					<ul class="footer-links">
+						<li><a href="#">About
+								<span class="arrow">↗</span>
+							</a></li>
+						<li><a href="#">Careers<span class="arrow">↗</span></a></li>
+						<li><a href="#">Resources <span class="arrow">↗</span></a></li>
+						<li><a href="#">Contact <span class="arrow">↗</span></a></li>
+					</ul>
+					<ul class="footer-links">
+						<li><a href="#">Features <span class="arrow">↗</span></a></li>
+						<li><a href="#">Integrations <span class="arrow">↗</span></a></li>
+						<li><a href="#">Pricing <span class="arrow">↗</span></a></li>
+						<li><a href="#">Changelog <span class="arrow">↗</span></a></li>
+					</ul>
+
+				</div>
 			</div>
 
-			<div class="footer-hand-img">
-				<img class="ascii-hand" src="" alt="">
+			<!-- Middle Section: Location & Social Links -->
+			<div class="footer-middle">
+				<p class="footer-location">India &bull; Built for <br> teams everywhere</p>
+				<div class="footer-socials">
+					<a href="mailto:contact@dabble.io">contact@dabble.io</a>
+					<span class="dot"></span>
+					<a href="#">X (Twitter)</a>
+					<span class="dot"></span>
+					<a href="#">LinkedIn</a>
+					<span class="dot"></span>
+					<a href="#">Instagram</a>
+				</div>
 			</div>
 		</div>
 
-		<div class="footer-content">
-			<nav class="footer-links">
-				<a href="">Home</a>
-				<a href="">About</a>
-				<a href="">Services</a>
-				<a href="">Contact</a>
-				<a href="">Privacy</a>
-			</nav>
+		<!-- Bottom Section: Giant Branding & Legal -->
+		<div class="footer-bottom">
+			<div class="brand-container">
+				<div class="brand-logo-icon">
 
-			<div class="footer-text">
-				<p>Lorem ipsum dolor sit amet consectetur adipisicing elit. Voluptate accusantium sint necessitatibus
-					enim eius dicta maxime tempore temporibus? Quisquam accusantium quibusdam consequatur aliquam
-					blanditiis cum quae magni labore consequuntur libero.</p>
+					<div class="logo">
+						<svg viewBox="0 0 278 294" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+							<!-- Inner curve -->
+							<path d="M84 12
+         C84 42 72 64 49 76
+         C40 81 30 85 20 87" fill="none" stroke="white" stroke-width="45" stroke-linecap="butt" />
+
+							<path d="M20 213
+     C48 213 68 235 68 270" fill="none" stroke="white" stroke-width="45" stroke-linecap="butt" />
+
+							<!-- Middle curve -->
+							<path d="M153 12
+         C153 65 132 104 94 128
+         C79 137 64 141 49 142
+         C64 143 79 148 94 158
+         C132 182 153 220 153 270" fill="none" stroke="white" stroke-width="45" stroke-linecap="butt"
+								stroke-linejoin="round" />
+
+							<!-- Outer curve -->
+							<path d="M220 12
+         C220 65 199 105 165 128
+         C156 134 149 138 143 142
+         C150 147 157 152 165 158
+         C199 181 220 221 220 270" fill="none" stroke="white" stroke-width="45" stroke-linecap="butt"
+								stroke-linejoin="round" />
+						</svg>
+					</div>
+				</div>
+				<h1 class="brand-name">Dabble</h1>
 			</div>
-		</div>
 
-		<div class="footer-header">
-			<h1>Blank</h1>
-			<h1>Canvas</h1>
+			<div class="footer-legal">
+				<div class="legal-links">
+					<a href="#">Privacy Policy</a>
+					<a href="#">Terms &amp; Conditions</a>
+				</div>
+				<p class="copyright">&copy; 2026 Dabble. All rights reserved.</p>
+			</div>
 		</div>
 	</footer>
+
+
+
+
+
+
+
+
+
+
 	<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
 	<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
 	<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/SplitText.min.js"></script>
